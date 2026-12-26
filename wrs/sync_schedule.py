@@ -6,6 +6,8 @@ Usage: wrs/sync_schedule.py <good_sync.csv> <first_utc_s> <last_utc_s> <schedule
 Timeslice k of UTC second s covers [s + k/10, s + (k+1)/10) (100 ms timeslices, as in l0_slimmer).
 Seconds from first_utc_s to last_utc_s with at least one such timeslice get a line "<s> <ranges>";
 everything else is dropped ("default none").
+
+Assumes the DAQ utc_s is UTC (not TAI); not checked yet, see wrs/README.md "Known issue".
 """
 
 import math

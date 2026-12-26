@@ -18,6 +18,7 @@ The detector is synchronised only where every switch is: one bad or unreachable 
 and so do times without logs.
 
 Times are the switch's WR time (TAI) minus the leap seconds (37, so UTC = TAI - 37 s), not `POLL TIMESTAMP`.
+Whether the DAQ `utc_s` is UTC as well is not checked yet, see the known issue below.
 Switches that never answered (WRS7, not installed yet) are left out; `--switches 1,2,...` forces a list.
 Optional: `--max-offset-ns`, `--max-gap-s`.
 
@@ -45,3 +46,16 @@ root -l -b -q 'wrs/FilterL1Sync.C+("run_l1.root", "run_sync_l1.root", "good_sync
 A timeslice is kept if [utc_s + utc_ns, + frame_ns] lies inside one interval; the frames tree has no
 `utc_ns`, so it is taken from the l1 windows of the same timeslice (a timeslice without any needs its
 whole second inside).
+
+## Known issue: UTC or TAI in the DAQ files (not checked)
+
+The intervals are in UTC (switch WR time, which is TAI, minus 37 leap seconds), and both filters compare
+them directly with `utc_s` of the DAQ timeslices, i.e. they assume `utc_s` is UTC. Nobody has checked
+yet whether the DAQ writes UTC or TAI there. If it is TAI, every kept stretch is shifted by 37 s: up to 37 s
+of unsynchronised data is kept at one end of each interval and 37 s of good data dropped at the other. Until
+this is settled, don't treat filtered results as final. The fix, if needed, is a constant offset of 37 s
+between the intervals and `utc_s` (e.g. shift the csv, or add an option to the filters).
+
+Other open items (December 2026): run 274 `_8` (still being written) and `_10` (corrupt basket) could not
+be read; no L1 tree of run 274 has been filtered yet; the timeslice layout was assumed to be 10 x 100 ms per
+UTC second, as in l0_slimmer.

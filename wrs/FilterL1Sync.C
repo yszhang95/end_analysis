@@ -2,6 +2,7 @@
 // WR sync intervals of wrs/make_sync_intervals.py: [utc_s + utc_ns, + frame_ns] within one interval.
 // The l1 tree has utc_ns; frames get it from the l1 windows of the same timeslice, and a timeslice
 // without any window must have its whole UTC second inside an interval.
+// Assumes utc_s in the DAQ files is UTC (not TAI); not checked yet, see wrs/README.md "Known issue".
 
 #include <algorithm>
 #include <fstream>
